@@ -1,110 +1,115 @@
-# 🚨 Capstone Incident: Helios Ops is Down
+# The Gauntlet — Helios Ops incident
 
-> **Status: PRODUCTION INCIDENT IN PROGRESS**
-> A live operations dashboard is misbehaving. Customers and on-call operators are affected. You have been paged in. **Target time to resolution: ~4 hours.**
+Helios Ops is a simulated operations dashboard for a regional delivery network.
+Operators report frozen refreshes, contradictory delivery statistics, missing
+alerts, and old feed data. Investigate the evidence, repair the dashboard, and
+write a structured post-mortem. The supplied system is deliberately faulty.
 
-This is the capstone for the structured-thinking track. It is **deliberately broken.** Your job is to run the incident like a real engineer: triage it, find the real causes, fix the system, and write the post-mortem that stops it from happening again.
+Plan for approximately four hours of live incident work within a twelve-hour
+assignment. Use the remaining time for analysis, documentation and reflection.
+Complete environment setup before starting your incident clock, and record the
+start and end of your investigation.
 
----
+## Get started
 
-## The system
+Use the assigned repository or instructor-provided student ZIP. If you start
+from a ZIP, initialize your own Git repository and commit the pristine starter
+before changing it. Work on a named branch in your own repository.
 
-**Helios Ops** is the live dashboard for a regional package-delivery network. It reads the delivery feed and shows operators the health of the network: on-time rate, late deliveries, feed freshness, and any active alerts. It runs entirely in your browser — the "production feed" is generated client-side so the incident is identical for everyone and reproducible on every load.
+You need Git, Node.js and npm. The supplied deployment workflow uses Node 20.
+No external API keys, database, paid service or monitoring account is required.
 
-## What operators are reporting (the symptoms)
-
-Four separate complaints came in over 20 minutes. **No single cause explains all of them.**
-
-1. **"The dashboard freezes for several seconds every time it refreshes."**
-2. **"The numbers contradict each other — on-time rate looks perfect, but the late-delivery count is huge."**
-3. **"Service is clearly degraded, but no alert ever fired. On-call had no idea."**
-4. **"The feed stopped updating almost an hour ago and nothing flagged it as stale."**
-
-There are **four interacting issues** behind these symptoms:
-
-- a **performance bottleneck**
-- a **logic bug**
-- a **configuration error**
-- **missing monitoring / alerting**
-
-They feed into each other. Fixing one will not make the incident go away. That is the point.
-
----
-
-## Your mission
-
-Deploy every framework from the track:
-
-| Framework | Use it to… |
-|---|---|
-| **Decomposition** | Break the incident into the four independent workstreams so you can attack them separately. |
-| **5 Whys** | Drive each symptom down to a true root cause, not just the surface fix. |
-| **Hypothesis-driven debugging** | Take the hardest bug (the contradictory numbers). Form a hypothesis, predict what you'd see, test it, repeat. |
-| **Constraint analysis** | You have ~4 hours. Decide what must be fixed **now** vs. what becomes a post-mortem action item. |
-| **Causal thinking** | Map the cascade: how does a slow refresh become "stale data," and how do the config + monitoring gaps turn a degraded service into a *silent* one? |
-| **Estimation** | Predict the impact: how many late deliveries went unnoticed? How much faster is the dashboard after your fix? Put numbers on it. |
-
-### Where to look
-
-Everything you need to fix is in these files. You should **not** need to touch `lib/data.js` or `lib/prng.js` (those just simulate the production feed).
-
-- `src/config.js` — runtime configuration (thresholds, SLA)
-- `src/lib/metrics.js` — turns the feed into the numbers on screen
-- `src/lib/monitoring.js` — knows how to evaluate alerts
-- `src/App.jsx` — wires it all together each refresh
-
-The code comments pose investigative questions to get you started. They tell you *where to look and what to ask* — they do **not** hand you the fix. Earning the fix is the assignment.
-
-> **Two things worth knowing so you don't chase ghosts:**
-> - The alert thresholds must end up at *sane* values (e.g. on-time alerts below ~85%). Setting a threshold *above* 100% would technically make an alert fire on the broken 100% reading — but that's a wrong fix that would also scream on a perfectly healthy network. Fix the cause, not the symptom.
-> - The swallowed-error log only fills up if a refresh actually throws. On this seeded feed it normally won't, so a wired-up but empty error log is expected. The error-handling gap is still a real finding for your post-mortem — note it even though it stays quiet here.
-
----
-
-## Deliverables
-
-1. **A fixed system.** All four symptoms resolved, verifiable in the browser: fast recompute, numbers that agree, real alerts firing, staleness detected.
-2. **A post-mortem.** Fill in [`POSTMORTEM.md`](./POSTMORTEM.md): timeline, root cause for each issue (with your 5 Whys), what you fixed now vs. deferred and why, the causal cascade, your impact estimates, action items, and lessons learned. **This is where the deepest grade lives.**
-
----
-
-## Run it locally
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open the printed URL (usually http://localhost:5173). You'll see the broken dashboard. Edit the source files; the page hot-reloads. When you think you've fixed something, watch the **Status panel** at the top — it's your ground truth.
+Open the local URL printed by Vite. To inspect the production build:
 
-To check a production build:
-
-```bash
+```sh
 npm run build
 npm run preview
 ```
 
----
+This application runs entirely in your browser with seeded synthetic deliveries
+and tracking events. No real network or customers are affected. Grafana and
+external operational infrastructure are not part of this starter.
 
-## Deploy your fixed dashboard to GitHub Pages
+## Operator reports
 
-The repo ships with a deploy workflow, so this is mostly clicks:
+1. The dashboard becomes unresponsive when it refreshes.
+2. The headline on-time figure conflicts with late-delivery counts and regional figures.
+3. Degraded delivery service is not producing the expected alerts.
+4. Old feed data is not producing a staleness warning.
 
-1. **Fork** this repository to your own GitHub account.
-2. In your fork, go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. Push a commit to `main` (your fixes count). The **Deploy to GitHub Pages** workflow runs automatically — watch it in the **Actions** tab.
-5. When it's green, your live URL appears in the Actions run summary and on the Pages settings page:
-   `https://<your-username>.github.io/<your-repo-name>/`
+Investigate performance, calculation correctness, configuration, and monitoring.
+Reports may share causes, but do not assume that every symptom causes the next.
+Use observations and controlled experiments to establish the relationships.
 
-> **Why it just works:** `vite.config.js` uses `base: './'` (relative asset paths), so your fork deploys correctly no matter what you name the repo. You don't need to edit any config to deploy.
+## Your incident work
 
-If the Actions tab says workflows are disabled on your fork, click **"I understand my workflows, go ahead and enable them."**
+- Decompose the investigation into manageable workstreams.
+- Write hypotheses and predicted outcomes before asking your coding agent to investigate them.
+- Use experiments, targeted logging and regression checks to confirm or reject explanations.
+- Apply 5 Whys to distinguish visible symptoms from technical root causes; label any assumptions about organizational causes.
+- Decide what to fix now and what to defer, with evidence and a reason for each decision.
+- Explain supported causal relationships and distinguish independent contributing conditions.
+- Estimate impact and measure performance before and after your changes. State assumptions and limitations.
+- Keep your own timeline and reasoning. Use the agent to assist with exploration, instrumentation, implementation and checking.
 
----
+## Source map
 
-## How you'll be assessed
+- `src/App.jsx`: application state and dashboard updates.
+- `src/config.js`: service targets, timing and thresholds.
+- `src/lib/metrics.js`: delivery and freshness calculations.
+- `src/lib/monitoring.js`: alert evaluation and error-entry formatting.
+- `src/lib/data.js` and `src/lib/prng.js`: reproducible synthetic input data.
+- `src/components/`: status panel, KPI cards, regional chart and delivery sample.
 
-A fixed dashboard with a shallow post-mortem is a partial pass. The post-mortem — your reasoning, your root causes, your cascade map, and your estimates — is the heart of the grade. Show your thinking.
+Keep the supplied data generator, seed, delivery volume and refresh cadence
+unchanged during before/after comparisons. Changing the input to hide a symptom
+does not repair the dashboard.
 
-Good luck. The pager is loud. 📟
+## What counts as repaired
+
+The goal is an accurate, responsive dashboard with trustworthy monitoring.
+The synthetic delivery service can still be degraded after the dashboard is
+repaired: late deliveries remain late, and old feed data remains old. Making
+every indicator green is not an acceptance criterion.
+
+Provide evidence that:
+
+- Delivery totals, completed and cancelled counts reconcile, and on-time/late counts agree with their stated definitions and regional results.
+- Refresh computation improves reproducibly on the same machine, browser/build, data and refresh settings. Include multiple observations; hardware affects timings.
+- Alerts reflect justified thresholds, including degraded delivery performance and stale data. Check a normal condition as well as the incident condition.
+- Relevant refresh failures become visible. Demonstrate error handling with a controlled temporary experiment or test, then restore the supplied incident inputs. An empty error log during an error-free refresh is expected.
+- Regression checks cover the behavior you repaired. Explain how you ran each check and what it established.
+
+The starter has no automated acceptance suite. A successful production build
+checks packaging; it does not establish that the incident has been resolved.
+
+## Required submission
+
+Submit one GitHub repository URL. Its README must link to your repair branch
+or PR, your verification evidence, and all six documents below. Copy the five
+blank files from `templates/` to the repository root, and copy `POSTMORTEM.md`
+to `post-mortem.md` before filling them in.
+
+1. `incident-timeline.md` — timestamped observations, decisions, experiments and changes during the live window.
+2. `triage-decomposition.md` — workstreams, priorities, fix/defer decisions and reasons.
+3. `5-whys.md` — student-written root-cause reasoning for each issue repaired.
+4. `hypothesis-log.md` — hypotheses, predictions, experiments and results for the hardest issue, including rejected explanations.
+5. `post-mortem.md` — summary, timeline, root causes, supported causal relationships, impact estimates, actions and lessons.
+6. `agent-log.md` — interaction transcript or clearly identified excerpts, with reflection on accepted/rejected advice and independent judgment.
+
+Include the fixed system and before/after evidence. Link any regression tests,
+commands, screenshots or measurements used to support your claims. The quality
+of the reasoning and post-mortem matters alongside the code.
+
+## Optional GitHub Pages deployment
+
+If your course requires a live URL, the included workflow can publish your own
+repository. In Settings → Pages, select GitHub Actions as the source, enable
+workflows if needed, and push to `main`. Watch the Actions run for the URL.
+Relative asset paths are configured in `vite.config.js`. Deployment success
+does not replace the acceptance evidence above.

@@ -1,7 +1,3 @@
-// The monitoring panel. It only reflects what App hands it: if alerts are never
-// computed and errors are never logged, this panel will cheerfully report that
-// everything is fine. That is the point — monitoring you can't trust is worse
-// than no monitoring, because it tells you to stop looking.
 
 function metric(label, value, danger) {
   return (

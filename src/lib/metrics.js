@@ -1,21 +1,4 @@
-// ===========================================================================
-// Helios Ops — metrics engine
-//
-// Turns the raw delivery + event feed into the numbers the dashboard shows.
-// Two of the four incident issues live in this file. The symptoms operators
-// reported: "the dashboard freezes for several seconds every refresh" and
-// "the headline numbers don't agree with each other."
-// ===========================================================================
 
-// Attach each delivery's tracking events to the delivery record.
-//
-// For every delivery, this scans the ENTIRE events list to find matches. With
-// a few thousand deliveries and ~3x as many events, that is millions of
-// comparisons — and App re-runs it on every refresh. This is the performance
-// bottleneck. The output is correct; the cost is not.
-//
-// (Hint for later: an index/lookup keyed by deliveryId turns this from
-// O(deliveries x events) into O(deliveries + events).)
 export function enrichDeliveries(deliveries, events) {
   return deliveries.map((d) => {
     const deliveryEvents = events.filter((e) => e.deliveryId === d.id)
@@ -23,19 +6,10 @@ export function enrichDeliveries(deliveries, events) {
   })
 }
 
-// Only completed deliveries count toward the SLA. Cancelled ones are excluded.
 function completedOnly(deliveries) {
   return deliveries.filter((d) => d.status === 'completed')
 }
 
-// Count how many completed deliveries beat the SLA.
-//
-// A delivery is on time when its actual minutes are at or under the SLA
-// (slaMinutes). Notice what the comparison below actually checks. completedAt
-// is an epoch-millisecond timestamp, not a duration — so this predicate is
-// effectively always true and the on-time rate pins at ~100%, even while
-// "Late deliveries" climbs. When two headline numbers tell opposite stories,
-// one of them is computed wrong. (slaMinutes is passed in for a reason.)
 function countOnTime(completed, slaMinutes) {
   return completed.filter((d) => d.actualMin <= d.completedAt).length
 }
@@ -65,8 +39,6 @@ export function computeKpis(enriched, config) {
   }
 }
 
-// How fresh is the feed? Returns the age (in minutes) of the most recent
-// completed delivery. Used by the monitoring layer to decide staleness.
 export function computeFreshness(deliveries, now = Date.now()) {
   if (deliveries.length === 0) return { ageMinutes: Infinity, newestAt: null }
   const newestAt = Math.max(...deliveries.map((d) => d.completedAt))
@@ -74,7 +46,6 @@ export function computeFreshness(deliveries, now = Date.now()) {
   return { ageMinutes, newestAt }
 }
 
-// On-time rate bucketed by region — feeds the trend chart.
 export function onTimeByRegion(enriched, config) {
   const byRegion = {}
   for (const d of completedOnly(enriched)) {

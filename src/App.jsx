@@ -14,14 +14,9 @@ import TrendChart from './components/TrendChart.jsx'
 import DeliveryTable from './components/DeliveryTable.jsx'
 
 export default function App() {
-  // The "production feed" is generated once and never changes — just like a
-  // feed that has stopped updating. We keep it in state so the shape matches a
-  // real app that would refetch here.
   const [feed] = useState(() => generateData())
   const { deliveries, events } = feed
 
-  // `tick` advances on every refresh interval so the dashboard recomputes and
-  // re-renders, the way a live dashboard would on each poll.
   const [tick, setTick] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const [errorLog, setErrorLog] = useState([])
@@ -34,19 +29,12 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
 
-  // --- Per-refresh compute -------------------------------------------------
-  // Everything below re-runs on every single render. We time it so the Status
-  // panel can show how long a refresh costs. A healthy dashboard recomputes in
-  // a few milliseconds.
   const t0 = performance.now()
 
   let enriched = []
   try {
     enriched = enrichDeliveries(deliveries, events)
   } catch (err) {
-    // Monitoring gap: this swallows the error. Nothing is logged, nothing is
-    // shown — an operator would never know a refresh failed. (See setErrorLog
-    // / toErrorEntry for how failures are meant to become visible.)
   }
 
   const kpis = computeKpis(enriched, CONFIG)
@@ -55,9 +43,6 @@ export default function App() {
 
   const renderMs = Math.round(performance.now() - t0)
 
-  // Monitoring gap: alerts are hard-coded to "all clear". The logic that
-  // decides which alerts should fire lives in evaluateAlerts() and is never
-  // called, so the dashboard can never report a problem.
   const alerts = []
 
   return (

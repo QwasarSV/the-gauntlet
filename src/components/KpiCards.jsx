@@ -1,6 +1,3 @@
-// Headline numbers. Watch how these relate to each other — a healthy on-time
-// rate sitting next to a large late count is a contradiction, and contradictions
-// are clues.
 
 export default function KpiCards({ kpis, config }) {
   const cards = [

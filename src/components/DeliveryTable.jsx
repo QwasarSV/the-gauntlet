@@ -1,6 +1,3 @@
-// A sample of recent deliveries. Shows the raw truth per row (actual vs SLA),
-// which is useful for spot-checking whether the aggregate numbers above are
-// telling the truth.
 
 export default function DeliveryTable({ deliveries }) {
   const sample = deliveries.slice(0, 40)

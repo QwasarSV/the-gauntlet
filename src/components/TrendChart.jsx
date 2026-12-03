@@ -1,6 +1,3 @@
-// On-time rate by region, drawn with plain CSS bars (no chart library, so the
-// build stays tiny and reliable). This view is computed correctly — if it
-// disagrees with the headline on-time rate, trust the disagreement and dig in.
 
 export default function TrendChart({ regions }) {
   return (
